@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { diasUteis, textoPrazo, indicadores, exigeAcao, filaPorEtapa, filtrar, busca, texto, dataBR, prazoDaROI, iniciais } from './regras.js';
+import { ehDiaUtil, maisDU, emEtapaAntiga, ETAPAS, diasUteis, textoPrazo, indicadores, exigeAcao, filaPorEtapa, filtrar, busca, texto, dataBR, prazoDaROI, iniciais } from './regras.js';
 
 // cor e ordem simples para teste (no app vêm de getColor/sortByPriority do app atual)
 const cor = (r) => r._c;
@@ -39,14 +39,15 @@ describe('painel', () => {
     roi(7, 'v', { parecer: 'Nao ratifica a concessao' }), roi(8, 'c', { parecer: 'Nao ratifica a concessao' })];
   it('indicadores', () => {
     expect(indicadores(rois, cor)).toEqual({ total: 8, ativas: 6, concluidas: 2, noPrazo: 2, atencao: 1, abrirSEI: 1,
-      seiAberto: 2, seiExpirado: 1, nrcPendentes: 1, nrcTotal: 2 });
+      seiAberto: 1, seiExpirado: 1, seiInstaurado: 0, seiEncaminhado: 0, comSEI: 2, nrcPendentes: 1, nrcTotal: 2 });
   });
-  it('exige ação: abrir SEI, SEI expirado e atenção, nessa ordem', () => {
-    expect(exigeAcao(rois, cor, ordenar).map((r) => r.id)).toEqual([3, 5, 2]);
+  it('exige ação: abrir SEI, SEI expirado, SEI aberto (instaurar) e atenção, nessa ordem', () => {
+    expect(exigeAcao(rois, cor, ordenar).map((r) => r.id)).toEqual([3, 5, 4, 2]);
   });
   it('fila por etapa só com ativas, na ordem do app', () => {
     const f = filaPorEtapa([roi(1, 'v'), roi(2, 'v', { aro: { etapa: 'Analise de Baixa' } }), roi(3, 'c', { aro: { etapa: 'Analise de Baixa' } })]);
-    expect(f.map((e) => [e.nome, e.qtd, e.pct])).toEqual([['Aguardando resposta', 1, 100], ['Análise de baixa', 1, 100]]);
+    // etapas da v2 primeiro; etapa antiga (excluída) no fim, marcada
+    expect(f.map((e) => [e.nome, e.qtd, e.pct])).toEqual([['Análise de baixa', 1, 100], ['Aguardando resposta (etapa antiga)', 1, 100]]);
   });
 });
 
@@ -97,5 +98,52 @@ describe('paleta de prazo', () => {
     expect(SITUACAO.xv.forte).toBe('#B21A1A');
     expect(SITUACAO.xv.forte).not.toBe(SITUACAO.x.forte);
     expect(corFiltro('xv').bg).toBe('#FDE0DB'); // botão não selecionado fica claro
+  });
+});
+
+describe('etapas da v2 (dez/2026)', () => {
+  it('lista nova sem as etapas excluídas', () => {
+    expect(ETAPAS).toContain('Outras Diligências');
+    expect(ETAPAS).not.toContain('Aguardando resposta');
+    expect(ETAPAS).not.toContain('Processo SEI Aberto');
+  });
+  it('parecer com o nome completo', () => {
+    expect(texto('Ratifica o indeferimento')).toBe('Ratifica o indeferimento com indicativo de revisão');
+  });
+  it('etapa suspensiva mostra "Prazo suspenso"', () => {
+    expect(prazoDaROI({ aro: { etapa: 'Outras Diligências', data_limite: '2026-01-01' } }, 'a').texto).toBe('Prazo suspenso');
+  });
+  it('separa as ROIs em etapas antigas (só pendentes)', () => {
+    const l = emEtapaAntiga([
+      { status: 'Pendente', aro: { etapa: 'Aguardando resposta' } },
+      { status: 'Pendente', aro: { etapa: 'Servidor(a) notificado(a)' } },
+      { status: 'Concluido', aro: { etapa: 'Baixa negada — Renotificar' } }
+    ]);
+    expect(l.length).toBe(1);
+  });
+});
+
+describe('SEI na v2 (item 12)', () => {
+  const seg = new Date(2026, 11, 14);
+  it('SEI aberto mostra o prazo para instaurar (3 d.u. do registro)', () => {
+    const r = { aro: {}, sei: { numero: '1', data_registro: '2026-12-11' } };
+    expect(prazoDaROI(r, 'x', seg).texto).toBe('Instaurar SEI: 2 d.u. restantes'); // 11/12 + 3 d.u. = 16/12
+  });
+  it('SEI encaminhado mostra o prazo da análise de baixa', () => {
+    expect(prazoDaROI({ aro: { data_limite_baixa: '2026-12-17' }, sei: { numero: '1' } }, 'xe', seg).texto).toBe('Análise de baixa: 3 d.u. restantes');
+  });
+});
+
+describe('feriados nacionais (etapa 3)', () => {
+  it('Natal, Tiradentes, Consciência Negra e Sexta-feira Santa não são dias úteis', () => {
+    expect(ehDiaUtil(new Date(2026, 11, 25))).toBe(false);
+    expect(ehDiaUtil(new Date(2027, 3, 21))).toBe(false);
+    expect(ehDiaUtil(new Date(2026, 10, 20))).toBe(false);
+    expect(ehDiaUtil(new Date(2027, 2, 26))).toBe(false); // Páscoa 2027 = 28/03
+    expect(ehDiaUtil(new Date(2027, 2, 25))).toBe(true);
+  });
+  it('prazos em dias úteis pulam os feriados', () => {
+    expect(maisDU('2026-12-14', 10)).toBe('2026-12-29');
+    expect(diasUteis('2026-12-28', new Date(2026, 11, 22))).toBe(3); // 23, 24, 28
   });
 });

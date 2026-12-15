@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { acionar, irPara, sair } from './ponte.js';
 import { ativa, iniciais, indicadores, SITUACAO } from './regras.js';
 
@@ -32,15 +32,26 @@ export function Icone({ d, tam = 18 }) {
 }
 
 // Menu de vidro no padrão do VaptUp (AppLojista "Glassy Sidebar"), adaptado ao gov.br:
-//   PC: trilho de ícones fixo; passou o mouse (ou o foco do teclado) → expande POR CIMA do conteúdo,
-//       sem empurrar a página; saiu → recolhe sozinho. Item ativo "escorre" para a faixa azul da direita.
+//   PC: trilho de ícones fixo; o botão ☰ do topo do trilho expande o menu POR CIMA do conteúdo, sem
+//       empurrar a página (v2, dez/2026: só abre quando pedido — antes abria ao passar o mouse).
+//       Recolhe ao escolher um item, clicar fora, apertar Esc ou no botão de recolher.
+//       Item ativo "escorre" para a faixa azul da direita.
 //   Celular: ☰ abre a gaveta completa.
 // ⚠️ Como no VaptUp: o menu é desenhado por FUNÇÕES DE RENDER (renderTrilho/renderAberto), não por
 // componentes declarados aqui dentro — um componente recriado a cada render seria remontado e a
 // rolagem do menu voltaria ao topo.
 export default function Casca({ tela, abrirLista, filtroLista, children }) {
   const [aberto, setAberto] = useState(false);   // gaveta do celular
-  const [hover, setHover] = useState(false);     // trilho expandido no PC
+  const [hover, setHover] = useState(false);     // trilho expandido no PC (só por clique)
+  const trilhoRef = useRef(null);
+  useEffect(() => {
+    if (!hover) return undefined;
+    const fora = (e) => { if (trilhoRef.current && !trilhoRef.current.contains(e.target)) setHover(false); };
+    const esc = (e) => { if (e.key === 'Escape') setHover(false); };
+    document.addEventListener('mousedown', fora);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', fora); document.removeEventListener('keydown', esc); };
+  }, [hover]);
   const [termo, setTermo] = useState('');
   const buscaRef = useRef(null);
   const st = window.state, u = st.user;
@@ -79,8 +90,8 @@ export default function Casca({ tela, abrirLista, filtroLista, children }) {
   const itemAtivo = GRUPOS.flatMap((g) => g.itens).find((i) => atual(i.k));
   const rotuloAtivo = itemAtivo ? itemAtivo.curto : '';
 
-  // navegar não recolhe o menu no PC (como no VaptUp: ele recolhe quando o mouse sai)
-  function ir(fn) { setAberto(false); fn(); }
+  // escolher um item recolhe o menu (gaveta do celular e menu expandido do PC)
+  function ir(fn) { setAberto(false); setHover(false); fn(); }
   function focarBusca() {
     setAberto(false); setHover(false);
     setTimeout(() => { if (buscaRef.current) { buscaRef.current.focus(); buscaRef.current.select(); } }, 50);
@@ -102,6 +113,11 @@ export default function Casca({ tela, abrirLista, filtroLista, children }) {
     return (
       <aside className="gv-vidro gv-trilho-painel">
         <nav className="gv-trilho-lista gv-rolagem-menu" aria-label="Menu principal">
+          <button type="button" className="gv-bolinha gv-trilho-abrir" title="Abrir menu" aria-label="Abrir menu" aria-expanded={false}
+            onClick={() => setHover(true)}>
+            <Icone d={I.menu} />
+          </button>
+          <span className="gv-trilho-sep" aria-hidden="true" />
           {GRUPOS.map((g, gi) => (
             <React.Fragment key={g.titulo}>
               {gi > 0 && <span className="gv-trilho-sep" aria-hidden="true" />}
@@ -130,6 +146,11 @@ export default function Casca({ tela, abrirLista, filtroLista, children }) {
       <aside className={'gv-vidro gv-aberto' + (mobile ? ' gv-aberto-movel' : '')}>
         <div className="gv-aberto-rola gv-rolagem-menu">
           <div className="gv-aberto-col">
+            {!mobile && (
+              <div className="gv-aberto-recolher">
+                <button type="button" className="gv-vidro-campo gv-fechar" aria-label="Recolher o menu" title="Recolher o menu (Esc)" onClick={() => setHover(false)}><Icone d={I.x} /></button>
+              </div>
+            )}
             {mobile && (
               <div className="gv-aberto-topo">
                 <span className="gv-logo" aria-hidden="true">SR</span>
@@ -212,11 +233,10 @@ export default function Casca({ tela, abrirLista, filtroLista, children }) {
         </div>
       </header>
       <div className="gv-corpo">
-        {/* Trilho fixo (72px reservados); o mouse expande em overlay e recolhe sozinho.
-            Teclado: os ícones do trilho têm nome acessível; a gaveta completa fica no ☰. */}
+        {/* Trilho fixo (72px reservados); o ☰ do trilho expande em overlay (só quando pedido).
+            Teclado: os ícones do trilho têm nome acessível; Esc recolhe. */}
         <div className="gv-trilho-reserva">
-          <div className={'gv-trilho' + (hover ? ' gv-trilho-aberto' : '')}
-            onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+          <div ref={trilhoRef} className={'gv-trilho' + (hover ? ' gv-trilho-aberto' : '')}>
             {hover ? renderAberto(false) : renderTrilho()}
           </div>
         </div>

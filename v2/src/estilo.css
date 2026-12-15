@@ -270,3 +270,15 @@ button.gv-kpi:hover{box-shadow:0 4px 12px rgba(0,0,0,.12)}
 .gv-campos-chips{display:flex;flex-wrap:wrap;gap:6px}
 .gv-chip-campo{border:1px solid #C5D4EB;background:#F8FAFD;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit;color:#1351B4}
 .gv-chip-campo:hover{background:#EDF5FF}
+
+/* Revisão das etapas antigas (v2, dez/2026) */
+.gv-revisao{margin-bottom:16px;border-left:4px solid #E52207}
+.gv-revisao-n{display:inline-block;min-width:24px;padding:1px 8px;margin-left:6px;border-radius:12px;background:#FDE0DB;color:#B21A1A;font-size:13px;text-align:center}
+.gv-revisao-txt{margin:0;padding:12px 20px;font-size:14px;color:#333}
+.gv-revisao-lote{padding:0 20px 12px}
+.gv-revisao .gv-rolagem{overflow-y:auto}
+.gv-revisao select{font:inherit;font-size:13px;padding:4px 6px;border:1px solid #888;border-radius:6px;max-width:330px}
+
+/* Menu do PC só abre por clique (v2, dez/2026) */
+.gv-trilho-abrir{color:var(--gv-azul,#1351B4)}
+.gv-aberto-recolher{display:flex;justify-content:flex-end;padding:4px 4px 0}

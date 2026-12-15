@@ -2,6 +2,7 @@ import React from 'react';
 import { acionar, irPara } from './ponte.js';
 import { corFiltro, exigeAcao, filaPorEtapa, indicadores, prazoDaROI, servidor, SITUACAO, texto } from './regras.js';
 import { Selo } from './Selo.jsx';
+import RevisaoEtapas from './RevisaoEtapas.jsx';
 
 function hojeExtenso() {
   const s = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -19,9 +20,11 @@ export default function Painel({ abrirLista }) {
   const kpis = [
     { rot: 'ROIs ativas', val: k.ativas, sub: k.total + ' no total', c: corFiltro('todas'), ir: () => abrirLista({}) },
     { rot: 'No prazo', val: k.noPrazo, sub: 'dentro do prazo', c: corFiltro('v'), ir: () => abrirLista({ situacao: 'v' }) },
-    { rot: 'Atenção', val: k.atencao, sub: 'vence em até 1 dia', c: corFiltro('a'), ir: () => abrirLista({ situacao: 'a' }) },
+    { rot: 'Atenção', val: k.atencao, sub: 'últimos 3 d.u. ou prazo suspenso', c: corFiltro('a'), ir: () => abrirLista({ situacao: 'a' }) },
     { rot: 'Abrir SEI', val: k.abrirSEI, sub: 'prazo da ARO vencido', c: corFiltro('r'), ir: () => abrirLista({ situacao: 'r' }) },
-    { rot: 'SEI aberto', val: k.seiAberto, sub: k.seiExpirado + ' com prazo expirado', c: corFiltro('x'), ir: () => abrirLista({ situacao: 'sei' }) },
+    { rot: 'SEI aberto', val: k.seiAberto, sub: 'aguardando instauração', c: corFiltro('x'), ir: () => abrirLista({ situacao: 'x' }) },
+    { rot: 'SEI expirado', val: k.seiExpirado, sub: 'SEST-RD atrasado no SEI', c: corFiltro('xv'), ir: () => abrirLista({ situacao: 'xv' }) },
+    { rot: 'SEI instaurado', val: k.seiInstaurado, sub: k.seiEncaminhado + ' encaminhado(s) à SRD/COBEN', c: corFiltro('xi'), ir: () => abrirLista({ situacao: 'xi' }) },
     { rot: 'Não ratifica a concessão', val: k.nrcPendentes, sub: 'pendentes · ' + k.nrcTotal + ' no total', c: { bg: '#FFEFE0', fg: '#A34400', forte: '#C2410C' }, ir: () => w.anAtalhoNRC && w.anAtalhoNRC() },
     { rot: 'Concluídas', val: k.concluidas, sub: 'no arquivo', c: corFiltro('c'), ir: () => irPara('arquivo') }
   ];
@@ -50,6 +53,8 @@ export default function Painel({ abrirLista }) {
           </button>
         ))}
       </div>
+
+      <RevisaoEtapas rois={rois} />
 
       <div className="gv-linha2">
         <section className="gv-cartao" style={{ flex: '2 1 560px' }} aria-labelledby="t-acao">

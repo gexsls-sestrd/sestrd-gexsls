@@ -4,7 +4,7 @@ import { ETAPAS, corFiltro, dataBR, distintos, filtrar, prazoDaROI, servidor, SI
 import { Selo } from './Selo.jsx';
 
 const PARECERES = ['Ratifica a concessao com indicativo de revisao', 'Ratifica o indeferimento', 'Nao ratifica a concessao', 'Nao ratifica o indeferimento'];
-const CHIPS = [['todas', 'Todas'], ['v', 'No prazo'], ['a', 'Atenção'], ['r', 'Abrir SEI'], ['x', 'SEI aberto'], ['xv', 'SEI expirado'], ['sei', 'Com processo SEI']];
+const CHIPS = [['todas', 'Todas'], ['v', 'No prazo'], ['a', 'Atenção'], ['r', 'Abrir SEI'], ['x', 'SEI aberto'], ['xv', 'SEI expirado'], ['xi', 'SEI instaurado'], ['xe', 'SEI encaminhado'], ['sei', 'Com processo SEI']];
 
 function exportarExcel(linhas, cor) {
   const X = window.XLSX;

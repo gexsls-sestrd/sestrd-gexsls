@@ -75,6 +75,14 @@ export default function Documentos({ roiId }) {
   }
   useEffect(() => { carregarModelos(); }, []); // eslint-disable-line
 
+  // aberto pelo botão "Texto da renotificação" do detalhe: já abre o documento da etapa (depois de ler os modelos)
+  useEffect(() => {
+    if (modelos.disponivel === null || !w.__gvDocInicial) return;
+    const d = roi ? docPorId(w.__gvDocInicial) : null;
+    w.__gvDocInicial = null;
+    if (d) gerar(d);
+  }, [modelos.disponivel]); // eslint-disable-line
+
   const ctx = useMemo(() => {
     let providencias = [], reincidencia = null;
     try {

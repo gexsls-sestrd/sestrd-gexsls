@@ -71,7 +71,7 @@ export function instalarPonte(aoMudarTela, aoAbrirDocumentos) {
 // Telas antigas dentro do /v2: selo de prazo com bolinha desenhada (sem emoji, que muda de
 // aparência em cada computador), rótulo acentuado e SEI expirado com cor própria (vermelho-escuro
 // sólido). Só no /v2 — o index.html da raiz continua igual. Cores em public/legado/legado-govbr.css.
-const ROTULO_PRAZO = { v: 'No prazo', a: 'Atenção', r: 'Abrir SEI', x: 'SEI aberto', xv: 'SEI expirado', c: 'Concluída' };
+const ROTULO_PRAZO = { v: 'No prazo', a: 'Atenção', r: 'Abrir SEI', x: 'SEI aberto', xv: 'SEI expirado', xi: 'SEI instaurado', xe: 'SEI encaminhado', c: 'Concluída' };
 export function padronizarPrazos() {
   const w = window;
   if (typeof w.badge === 'function' && !w.badge.__ponte) {
@@ -82,7 +82,7 @@ export function padronizarPrazos() {
     novo.__ponte = true;
     w.badge = novo;
   }
-  if (w.ROWC && w.ROWC.xv === 'rx') w.ROWC.xv = 'rxv';
+  if (w.ROWC) { w.ROWC.xv = 'rxv'; w.ROWC.xi = 'rxi'; w.ROWC.xe = 'rxe'; }
 }
 
 // Detalhe da ROI (tela antiga): botão "Análise e documentos" ao lado de "Gerar Notificacao"

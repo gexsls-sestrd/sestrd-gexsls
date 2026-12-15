@@ -1,3 +1,4 @@
+import { ehDiaUtil } from './regras.js';
 // Documentos do SEST-RD (dez/2026): análise da ARO (formulário integrado) + notificação + SEI.
 // Funções puras — o React (Documentos.jsx) monta o contexto e chama daqui.
 //
@@ -110,6 +111,84 @@ export const DOCUMENTOS = [
       '{{assinatura}}'
     ].join('\n') },
 
+  // ---------- Renotificações da v2 (dez/2026): uma por etapa "Renotificar servidor(a) – …"; prazo de 10 d.u. ----------
+  { id: 'renotif_exigencia', grupo: 'notificacao', tipo: 'modelo', titulo: 'Renotificação: exigência cumprida', quando: 'Etapa "Renotificar servidor(a) – exigência cumprida"',
+    padrao: [
+      'Prezado(a) colega,',
+      '',
+      'Em atenção ao disposto na Portaria DIRBEN/INSS n. 1.309/2025, e em complemento à notificação enviada em {{data_notificacao}}, informamos que a exigência emitida em {{exigencia_envio}} no âmbito da Revisão de Ofício Identificada (ROI) n. {{numero_roi}} (Supervisão Técnica n. {{protocolo_supervisao}}, NB {{nb}}, protocolo n. {{protocolo_tarefa}}) foi cumprida pelo(a) interessado(a).',
+      '',
+      'Diante disso, solicitamos que Vossa Senhoria dê continuidade à análise do processo, observadas as orientações da Supervisão Técnica, com a conclusão da ROI no prazo de 10 (dez) dias úteis, até {{prazo_renotificacao}}. O prazo oficial é de 5 (cinco) dias úteis; para que a notificação se torne efetiva, concede-se prazo adicional de 5 (cinco) dias úteis (5 dias úteis para efetividade da notificação + 5 dias úteis do prazo processual propriamente dito).',
+      '',
+      'Esclarecemos que, em caso de dúvida técnica, Vossa Senhoria poderá cadastrar uma subtarefa de Suporte Técnico vinculada à respectiva ROI.',
+      '',
+      'Ressaltamos que a inobservância, sem justa causa, das orientações da Supervisão Técnica pode caracterizar infração administrativa (art. 117, IV, Lei 8.112/1990). Caso verificada resistência injustificada, será cadastrado processo SEI.',
+      '',
+      'Finalizados os procedimentos revisionais, o servidor deve notificar o SEST-RD via e-mail informando a conclusão.',
+      '',
+      'Cordialmente,',
+      '',
+      '{{assinatura}}'
+    ].join('\n') },
+  { id: 'renotif_concluir', grupo: 'notificacao', tipo: 'modelo', titulo: 'Renotificação: concluir a análise do processo', quando: 'Etapa "Renotificar servidor(a) – concluir a análise do processo"',
+    padrao: [
+      'Prezado(a) colega,',
+      '',
+      'Em atenção ao disposto na Portaria DIRBEN/INSS n. 1.309/2025, e em complemento à notificação enviada em {{data_notificacao}}, informamos que a Revisão de Ofício Identificada (ROI) n. {{numero_roi}} (Supervisão Técnica n. {{protocolo_supervisao}}, NB {{nb}}, protocolo n. {{protocolo_tarefa}}) permanece pendente de conclusão, tendo em vista {{motivo_concluir}}.',
+      '',
+      'Solicitamos que Vossa Senhoria conclua a análise do processo, observadas as orientações da Supervisão Técnica, no prazo de 10 (dez) dias úteis, até {{prazo_renotificacao}}. O prazo oficial é de 5 (cinco) dias úteis; para que a notificação se torne efetiva, concede-se prazo adicional de 5 (cinco) dias úteis (5 dias úteis para efetividade da notificação + 5 dias úteis do prazo processual propriamente dito).',
+      '',
+      'Esclarecemos que, em caso de dúvida técnica, Vossa Senhoria poderá cadastrar uma subtarefa de Suporte Técnico vinculada à respectiva ROI.',
+      '',
+      'Ressaltamos que a inobservância, sem justa causa, das orientações da Supervisão Técnica pode caracterizar infração administrativa (art. 117, IV, Lei 8.112/1990). Caso verificada resistência injustificada, será cadastrado processo SEI.',
+      '',
+      'Finalizados os procedimentos revisionais, o servidor deve notificar o SEST-RD via e-mail informando a conclusão.',
+      '',
+      'Cordialmente,',
+      '',
+      '{{assinatura}}'
+    ].join('\n') },
+  { id: 'renotif_suporte', grupo: 'notificacao', tipo: 'modelo', titulo: 'Renotificação: suporte técnico concluído', quando: 'Etapa "Renotificar servidor(a) – suporte técnico concluído"',
+    padrao: [
+      'Prezado(a) colega,',
+      '',
+      'Em atenção ao disposto na Portaria DIRBEN/INSS n. 1.309/2025, informamos que a subtarefa de Suporte Técnico n. {{suporte_subtarefa}}, vinculada à Revisão de Ofício Identificada (ROI) n. {{numero_roi}} (Supervisão Técnica n. {{protocolo_supervisao}}, NB {{nb}}, protocolo n. {{protocolo_tarefa}}), foi respondida em {{data_suporte_resposta}}, nos seguintes termos:',
+      '',
+      '{{suporte_resposta}}',
+      '',
+      'Solicitamos que Vossa Senhoria tome ciência da resposta e dê continuidade à análise do processo, com a conclusão da ROI no prazo de 10 (dez) dias úteis, até {{prazo_renotificacao}}. O prazo oficial é de 5 (cinco) dias úteis; para que a notificação se torne efetiva, concede-se prazo adicional de 5 (cinco) dias úteis (5 dias úteis para efetividade da notificação + 5 dias úteis do prazo processual propriamente dito).',
+      '',
+      'Esclarecemos que, em caso de dúvida técnica, Vossa Senhoria poderá cadastrar uma subtarefa de Suporte Técnico vinculada à respectiva ROI.',
+      '',
+      'Ressaltamos que a inobservância, sem justa causa, das orientações da Supervisão Técnica pode caracterizar infração administrativa (art. 117, IV, Lei 8.112/1990). Caso verificada resistência injustificada, será cadastrado processo SEI.',
+      '',
+      'Finalizados os procedimentos revisionais, o servidor deve notificar o SEST-RD via e-mail informando a conclusão.',
+      '',
+      'Cordialmente,',
+      '',
+      '{{assinatura}}'
+    ].join('\n') },
+  { id: 'renotif_diligencia', grupo: 'notificacao', tipo: 'modelo', titulo: 'Renotificação: diligência concluída', quando: 'Etapa "Renotificar servidor(a) – diligência concluída"',
+    padrao: [
+      'Prezado(a) colega,',
+      '',
+      'Em atenção ao disposto na Portaria DIRBEN/INSS n. 1.309/2025, informamos que a diligência {{diligencia_num}}, relativa à Revisão de Ofício Identificada (ROI) n. {{numero_roi}} (Supervisão Técnica n. {{protocolo_supervisao}}, NB {{nb}}, protocolo n. {{protocolo_tarefa}}), foi concluída em {{data_diligencia_resposta}}, com o seguinte resultado:',
+      '',
+      '{{diligencia_resposta}}',
+      '',
+      'Solicitamos que Vossa Senhoria dê continuidade à análise do caso concreto, com a conclusão da ROI no prazo de 10 (dez) dias úteis, até {{prazo_renotificacao}}. O prazo oficial é de 5 (cinco) dias úteis; para que a notificação se torne efetiva, concede-se prazo adicional de 5 (cinco) dias úteis (5 dias úteis para efetividade da notificação + 5 dias úteis do prazo processual propriamente dito).',
+      '',
+      'Esclarecemos que, em caso de dúvida técnica, Vossa Senhoria poderá cadastrar uma subtarefa de Suporte Técnico vinculada à respectiva ROI.',
+      '',
+      'Ressaltamos que a inobservância, sem justa causa, das orientações da Supervisão Técnica pode caracterizar infração administrativa (art. 117, IV, Lei 8.112/1990). Caso verificada resistência injustificada, será cadastrado processo SEI.',
+      '',
+      'Finalizados os procedimentos revisionais, o servidor deve notificar o SEST-RD via e-mail informando a conclusão.',
+      '',
+      'Cordialmente,',
+      '',
+      '{{assinatura}}'
+    ].join('\n') },
+
   // ---------- SEI — resistência injustificada ----------
   { id: 'sei_abertura', grupo: 'sei', tipo: 'legado', view: 'despacho', titulo: 'Despacho de abertura do SEI', quando: 'Já existe no sistema (chefia, SGCA e SARD; gera PDF)' },
   { id: 'sei_notificacao', grupo: 'sei', tipo: 'modelo', titulo: 'Notificação ao servidor da instauração', quando: 'Logo após a remessa dos autos (item 7 do despacho)',
@@ -199,7 +278,7 @@ export function br(s) {
 export function maisDiasUteis(base, n) {
   const d = new Date(base); d.setHours(12, 0, 0, 0);
   let k = 0;
-  while (k < n) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w !== 0 && w !== 6) k++; }
+  while (k < n) { d.setDate(d.getDate() + 1); if (ehDiaUtil(d)) k++; }
   return iso(d);
 }
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -222,6 +301,15 @@ function listaNatural(nomes) {
   if (!nomes.length) return '';
   if (nomes.length === 1) return nomes[0];
   return nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
+}
+
+// por que a ROI voltou para "concluir a análise": exigência vencida sem cumprimento ou baixa negada
+function motivoConcluir(r) {
+  const a = r.aro || {}, logs = r.logs || [];
+  const ult = logs.slice().reverse().find((l) => /^(Baixa negada|Etapa: Renotificar servidor\(a\) – concluir)/.test(String(l.acao || '')));
+  if (ult && /Baixa negada/.test(String(ult.acao) + ' ' + String(ult.detalhe || ''))) return 'a não ratificação, por este SEST-RD, dos procedimentos adotados até o momento';
+  if (a.exigencia_data_limite && a.exigencia_cumprida === false) return 'o encerramento, em ' + br(a.exigencia_data_limite) + ', do prazo da exigência sem o seu cumprimento pelo(a) interessado(a)';
+  return '';
 }
 
 // ---------- dados da ROI para os modelos ----------
@@ -256,6 +344,13 @@ export function dadosDocumento(roi, ctx) {
     data_suporte_resposta: br(a.data_suporte_resposta),
     data_conclusao: br(r.data_conclusao_pat || r.data_conclusao),
     novo_prazo: br(maisDiasUteis(hoje, 5)),
+    prazo_renotificacao: br(maisDiasUteis(hoje, 10)),
+    exigencia_envio: br(a.exigencia_data_envio),
+    exigencia_limite: br(a.exigencia_data_limite),
+    motivo_concluir: motivoConcluir(r),
+    diligencia_num: a.diligencia_num,
+    diligencia_resposta: a.diligencia_resposta,
+    data_diligencia_resposta: br(a.data_diligencia_resposta),
     data_extenso: dataExtenso(hoje),
     hoje: br(iso(hoje)),
     assinatura: ASSINATURA
@@ -270,7 +365,9 @@ export const CAMPOS = {
   resultado: 'resultado da análise', motivos: 'motivos/orientações', sei_numero: 'nº do processo SEI', sei_abertura: 'data de abertura do SEI',
   sei_limite: 'prazo do SEI', setores_pendentes: 'setores sem manifestação', itens_reiteracao: 'itens da reiteração',
   suporte_subtarefa: 'nº da subtarefa de suporte', suporte_resposta: 'resposta do suporte', data_suporte_resposta: 'data da resposta do suporte',
-  data_conclusao: 'data de conclusão da ROI', novo_prazo: 'novo prazo (+5 d.u.)', data_extenso: 'local e data', hoje: 'data de hoje', assinatura: 'assinatura do setor'
+  data_conclusao: 'data de conclusão da ROI', novo_prazo: 'novo prazo (+5 d.u.)', prazo_renotificacao: 'prazo da renotificação (+10 d.u.)',
+  exigencia_envio: 'data de envio da exigência', exigencia_limite: 'data limite da exigência', motivo_concluir: 'motivo da renotificação',
+  diligencia_num: 'nº/referência da diligência', diligencia_resposta: 'resultado da diligência', data_diligencia_resposta: 'data de conclusão da diligência', data_extenso: 'local e data', hoje: 'data de hoje', assinatura: 'assinatura do setor'
 };
 
 export function preencher(modelo, dados) {
@@ -393,6 +490,9 @@ export function sugeridos(roi, resultado, hoje = new Date()) {
   if (!roi) return out;
   const a = roi.aro || {}, s = roi.sei || {};
   if (a.suporte_resposta && a.suporte_respondido !== false) out.push('ciencia_suporte');
+  const porEtapa = { 'Renotificar servidor(a) – exigência cumprida': 'renotif_exigencia', 'Renotificar servidor(a) – concluir a análise do processo': 'renotif_concluir',
+    'Renotificar servidor(a) – suporte técnico concluído': 'renotif_suporte', 'Renotificar servidor(a) – diligência concluída': 'renotif_diligencia' };
+  if (porEtapa[a.etapa]) out.unshift(porEtapa[a.etapa]);
   if (s.numero) {
     if (roi.status === 'Concluido') out.push('sei_desbloqueio');
     else {

@@ -69,9 +69,9 @@ describe('formulário ARO integrado', () => {
     RESULTADOS.forEach((r) => expect(docDoResultado(r), r).toBeTruthy());
     expect(docDoResultado(RESULTADOS[1]).seguinte).toBe('renotificacao');
   });
-  it('catálogo: 15 documentos, ids únicos, modelos com texto', () => {
-    expect(DOCUMENTOS.length).toBe(15);
-    expect(new Set(DOCUMENTOS.map((d) => d.id)).size).toBe(15);
+  it('catálogo: 19 documentos (15 + 4 renotificações da v2), ids únicos, modelos com texto', () => {
+    expect(DOCUMENTOS.length).toBe(19);
+    expect(new Set(DOCUMENTOS.map((d) => d.id)).size).toBe(19);
     DOCUMENTOS.filter((d) => d.tipo !== 'legado').forEach((d) => expect(d.padrao.length, d.id).toBeGreaterThan(80));
   });
 });
@@ -144,5 +144,23 @@ describe('sugestões', () => {
     expect(sugeridos(ROI, RESULTADOS[1], dia8)).toEqual(['negativa', 'renotificacao', 'sei_reiteracao']);
     expect(sugeridos(ROI, '', dia16)).toEqual(['sei_reiteracao', 'sei_gerencia']); // 10 d.u. após 01/12 = 15/12
     expect(sugeridos({ ...ROI, status: 'Concluido' }, '', dia8)).toEqual(['sei_desbloqueio']);
+  });
+});
+
+describe('renotificações da v2 (dez/2026)', () => {
+  const hoje = new Date(2026, 11, 14);
+  it('cada etapa "Renotificar" sugere o seu texto, primeiro da lista', () => {
+    expect(sugeridos({ aro: { etapa: 'Renotificar servidor(a) – diligência concluída' } }, '', hoje)[0]).toBe('renotif_diligencia');
+    expect(sugeridos({ aro: { etapa: 'Renotificar servidor(a) – exigência cumprida' } }, '', hoje)[0]).toBe('renotif_exigencia');
+  });
+  it('prazo de 10 d.u. e motivo da exigência vencida', () => {
+    const r = { numero_roi: '1', aro: { exigencia_data_limite: '2026-12-10', exigencia_cumprida: false }, logs: [] };
+    const t = preencher(docPorId('renotif_concluir').padrao, dadosDocumento(r, { hoje }));
+    expect(t).toContain('até 29/12/2026'); // 25/12 (Natal) não conta
+    expect(t).toContain('encerramento, em 10/12/2026, do prazo da exigência');
+  });
+  it('motivo da baixa negada', () => {
+    const r = { numero_roi: '1', aro: {}, logs: [{ acao: 'Baixa negada pela Chefia' }, { acao: 'Etapa: Renotificar servidor(a) – concluir a análise do processo', detalhe: 'Baixa negada pela Chefia | De: Análise de Baixa' }] };
+    expect(preencher(docPorId('renotif_concluir').padrao, dadosDocumento(r, { hoje }))).toContain('não ratificação, por este SEST-RD');
   });
 });
