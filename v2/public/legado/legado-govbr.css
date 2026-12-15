@@ -62,3 +62,15 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .rr td:first-child{border-left:4px solid #E52207}
 .rx td:first-child{border-left:4px solid #5B2D8E}
 .rxv td:first-child{border-left:4px solid #B21A1A}
+
+/* v2 (dez/2026): campos marcados "full" ocupam a linha inteira do detalhe */
+#main-content .detail-grid .detail-field.full{grid-column:1/-1}
+
+/* SEI instaurado (verde-escuro) e encaminhado (azul) — v2, dez/2026 */
+.gv-sl-xi{background:#D7EFD9;color:#0B4A12}
+.gv-sl-xi i{background:#0B5C1A}
+.gv-sl-xe{background:#DBE8FB;color:#0C326F}
+.gv-sl-xe i{background:#1351B4}
+.gv-sl-xv i{background:#FFFFFF}
+.rxi td:first-child{border-left:4px solid #0B5C1A}
+.rxe td:first-child{border-left:4px solid #1351B4}
