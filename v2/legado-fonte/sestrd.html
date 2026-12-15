@@ -1907,7 +1907,7 @@ function renderDetail(roiId) {
     h += '<div style="font-size:11px;color:var(--gray);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem">📎 Notificações anexadas</div>';
     roi.anexos.forEach(function(a, i){
       h += '<div style="display:flex;align-items:center;gap:.5rem;font-size:12.5px;padding:.25rem 0">';
-      h += '<a href="'+(a.url||'#')+'" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none">📄 '+a.nome+'</a>';
+      h += '<a href="#" onclick="abrirAnexo(\''+roi.id+'\','+i+');return false" style="color:var(--blue);text-decoration:none">📄 '+a.nome+'</a>';
       h += '<span style="color:var(--gray);font-size:11px">'+(a.ts?new Date(a.ts).toLocaleString('pt-BR'):'')+(a.user?' — '+a.user:'')+'</span>';
       h += '<span title="Remover" style="cursor:pointer;color:var(--red);margin-left:auto" onclick="removerAnexo(\''+roi.id+'\','+i+')">🗑</span>';
       h += '</div>';
@@ -4596,10 +4596,8 @@ async function uploadNotificacao(roiId, inputEl) {
   try {
     var up = await _supa.storage.from('notificacoes').upload(path, file, { contentType:'application/pdf', upsert:false });
     if (up.error) throw up.error;
-    var pub = _supa.storage.from('notificacoes').getPublicUrl(path);
-    var url = (pub && pub.data) ? pub.data.publicUrl : '';
     if (!roi.anexos) roi.anexos = [];
-    roi.anexos.push({ nome:file.name, path:path, url:url, ts:new Date().toISOString(), user: state.user?state.user.nome:'—' });
+    roi.anexos.push({ nome:file.name, path:path, ts:new Date().toISOString(), user: state.user?state.user.nome:'—' });
     addLog(roi,'Notificacao anexada', file.name);
     await saveSingle(roi);
     toast('Anexo enviado!');
@@ -4610,12 +4608,36 @@ async function uploadNotificacao(roiId, inputEl) {
   }
   inputEl.value='';
 }
+// O bucket "notificacoes" é privado: o PDF abre por um link temporário (5 min) gerado com o login.
+// Anexos antigos guardavam só o link público; o caminho do arquivo sai dele.
+function caminhoAnexo(a) {
+  if (!a) return '';
+  if (a.path) return a.path;
+  var m = String(a.url || '').match(/\/notificacoes\/(.+)$/);
+  return m ? decodeURIComponent(m[1].split('?')[0]) : '';
+}
+async function abrirAnexo(roiId, idx) {
+  var roi = state.rois.find(function(r){ return r.id===roiId; });
+  var a = roi && roi.anexos ? roi.anexos[idx] : null;
+  var p = caminhoAnexo(a);
+  if (!p) { toast('Anexo sem arquivo vinculado.'); return; }
+  var janela = window.open('', '_blank');   // abre já, no clique (senão o navegador bloqueia a janela)
+  try {
+    var r = await _supa.storage.from('notificacoes').createSignedUrl(p, 300);
+    if (r.error || !r.data || !r.data.signedUrl) throw (r.error || new Error('link não gerado'));
+    if (janela) janela.location.href = r.data.signedUrl; else window.location.href = r.data.signedUrl;
+  } catch (e) {
+    if (janela) janela.close();
+    console.error('abrirAnexo:', e);
+    toast('Não foi possível abrir o anexo. Entre de novo e tente outra vez. (' + (e.message || e) + ')');
+  }
+}
 async function removerAnexo(roiId, idx) {
   var roi = state.rois.find(function(r){ return r.id===roiId; });
   if (!roi || !roi.anexos || !roi.anexos[idx]) return;
   if (!confirm('Remover este anexo?')) return;
   var a = roi.anexos[idx];
-  try { if (a.path) await _supa.storage.from('notificacoes').remove([a.path]); }
+  try { var pRem = caminhoAnexo(a); if (pRem) await _supa.storage.from('notificacoes').remove([pRem]); }
   catch(e) { console.error('removerAnexo:', e); }
   roi.anexos.splice(idx,1);
   addLog(roi,'Anexo removido', a.nome||'');
