@@ -1,15 +1,16 @@
-// Extrai do app atual (../index.html, o mesmo publicado na raiz) tudo o que o /v2 reaproveita:
+// Extrai do código legado (legado-fonte/sestrd.html — o antigo index.html da raiz, aposentado em dez/2026)
+// tudo o que o /v2 reaproveita:
 //   public/legado/legado.css    — o <style> do app atual
 //   public/legado/sestrd-N.js   — cada bloco <script> do app atual, sem alteração
 //   index.html                  — gerado a partir de index.template.html com o HTML dos modais/botões do app atual
-// Assim a regra de negócio continua num só lugar: o index.html da raiz.
+// A regra de negócio das telas antigas fica num só lugar: legado-fonte/sestrd.html.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const raiz = join(aqui, '..');
-const origem = process.env.SESTRD_ORIGEM || join(raiz, '..', 'index.html');
+const origem = process.env.SESTRD_ORIGEM || join(raiz, 'legado-fonte', 'sestrd.html');
 const html = readFileSync(origem, 'utf8');
 
 const [head, resto] = html.split(/<body[^>]*>/);
